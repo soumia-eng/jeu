@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏙️ La Cité des Sons</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #4FC3F7;
+    --blue-dark: #0288D1;
+    --green: #66BB6A;
+    --green-dark: #2E7D32;
+    --red: #EF5350;
+    --red-dark: #B71C1C;
+    --gold: #FFD700;
+    --purple: #AB47BC;
+    --orange: #FF9800;
+    --bg: #0d1b2a;
+    --bg2: #1a2a3a;
+    --card: #1e3448;
+    --text: #E8F4FD;
+    --accent: #FFD700;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Stars background */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(ellipse at 20% 50%, #1a2a4a 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, #0a1a3a 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .stars {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .star {
+    position: absolute;
+    width: 3px; height: 3px;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle var(--d, 3s) ease-in-out infinite;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.5); }
+  }
+
+  /* MAIN LAYOUT */
+  #app {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    padding: 20px 0 10px;
+    animation: fadeDown 0.6s ease;
+  }
+
+  .header h1 {
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, #FFD700, #FF9800, #FFD700);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    filter: drop-shadow(0 0 20px rgba(255,215,0,0.4));
+    letter-spacing: -1px;
+  }
+
+  .header .subtitle {
+    color: #90CAF9;
+    font-size: 1.1rem;
+    margin-top: 6px;
+    font-weight: 600;
+  }
+
+  /* SCORE BAR */
+  .score-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--card);
+    border-radius: 20px;
+    padding: 12px 24px;
+    margin: 16px 0;
+    border: 2px solid rgba(255,215,0,0.2);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .score-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 1rem;
+  }
+
+  .score-item .icon { font-size: 1.5rem; }
+  .score-item .val { color: var(--gold); font-size: 1.3rem; }
+
+  /* CITY MAP */
+  .city-map {
+    background: linear-gradient(135deg, #0a2540, #1a3a5a);
+    border-radius: 24px;
+    padding: 24px;
+    margin: 16px 0;
+    border: 2px solid rgba(79,195,247,0.2);
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+
+  .city-map h2 {
+    font-family: 'Baloo 2', cursive;
+    color: #90CAF9;
+    font-size: 1.1rem;
+    text-align: center;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+
+  .quarters-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+
+  @media (max-width: 500px) {
+    .quarters-grid { grid-template-columns: 1fr; }
+  }
+
+  .quarter-card {
+    background: rgba(255,255,255,0.05);
+    border-radius: 18px;
+    padding: 18px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    border: 2px solid transparent;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .quarter-card:hover {
+    transform: translateY(-4px) scale(1.02);
+    border-color: rgba(255,215,0,0.4);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+  }
+
+  .quarter-card.unlocked {
+    border-color: rgba(102,187,106,0.4);
+    background: rgba(102,187,106,0.1);
+  }
+
+  .quarter-card.locked {
+    opacity: 0.5;
+    cursor: not-allowed;
+    filter: grayscale(0.5);
+  }
+
+  .quarter-card .q-emoji { font-size: 2.5rem; margin-bottom: 8px; display: block; }
+  .quarter-card .q-name {
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .quarter-card .q-desc { font-size: 0.85rem; color: #90CAF9; line-height: 1.4; }
+
+  .quarter-card .q-status {
+    position: absolute;
+    top: 12px; right: 12px;
+    font-size: 1.3rem;
+  }
+
+  .q-progress {
+    margin-top: 10px;
+    height: 6px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .q-progress-fill {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.8s ease;
+    background: linear-gradient(90deg, var(--green), #A5D6A7);
+  }
+
+  /* LIGHTS on buildings */
+  .building-lights {
+    display: flex;
+    gap: 4px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+  .light {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    transition: all 0.4s ease;
+  }
+  .light.on {
+    background: var(--gold);
+    box-shadow: 0 0 8px var(--gold);
+    animation: pulse-light 2s ease-in-out infinite;
+  }
+  @keyframes pulse-light {
+    0%,100% { box-shadow: 0 0 8px var(--gold); }
+    50% { box-shadow: 0 0 16px var(--gold), 0 0 4px #fff; }
+  }
+
+  /* GAME SCREEN */
+  .game-screen {
+    display: none;
+    animation: fadeUp 0.5s ease;
+  }
+  .game-screen.active { display: block; }
+
+  .game-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .btn-back {
+    background: rgba(255,255,255,0.1);
+    border: 2px solid rgba(255,255,255,0.2);
+    color: white;
+    padding: 10px 18px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .btn-back:hover { background: rgba(255,255,255,0.2); transform: scale(1.05); }
+
+  .game-title {
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.5rem;
+    font-weight: 800;
+    flex: 1;
+  }
+
+  /* LEVEL TABS */
+  .level-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .level-tab {
+    padding: 10px 20px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.9rem;
+    border: 2px solid;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .level-tab.blue { border-color: var(--blue); color: var(--blue); }
+  .level-tab.blue.active, .level-tab.blue:hover { background: var(--blue); color: #000; }
+  .level-tab.green { border-color: var(--green); color: var(--green); }
+  .level-tab.green.active, .level-tab.green:hover { background: var(--green); color: #000; }
+  .level-tab.red { border-color: var(--red); color: var(--red); }
+  .level-tab.red.active, .level-tab.red:hover { background: var(--red); color: white; }
+
+  /* CHALLENGE CARD */
+  .challenge-card {
+    background: var(--card);
+    border-radius: 24px;
+    padding: 30px;
+    border: 2px solid rgba(255,215,0,0.15);
+    box-shadow: 0 8px 40px rgba(0,0,0,0.3);
+    text-align: center;
+    min-height: 300px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .challenge-card::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(ellipse at center, rgba(255,215,0,0.03) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .challenge-question {
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(1.1rem, 3vw, 1.4rem);
+    color: #90CAF9;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .big-phoneme {
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(3rem, 12vw, 6rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, #FFD700, #FF9800);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 20px rgba(255,165,0,0.3));
+    line-height: 1;
+    cursor: pointer;
+    transition: transform 0.2s;
+    user-select: none;
+  }
+  .big-phoneme:hover { transform: scale(1.05); }
+  .big-phoneme:active { transform: scale(0.95); }
+
+  /* AUDIO BUTTON */
+  .btn-audio {
+    background: linear-gradient(135deg, #7C4DFF, #651FFF);
+    border: none;
+    color: white;
+    padding: 14px 28px;
+    border-radius: 50px;
+    cursor: pointer;
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.1rem;
+    font-weight: 700;
+    transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    display: flex; align-items: center; gap: 10px;
+    box-shadow: 0 6px 20px rgba(124,77,255,0.4);
+  }
+  .btn-audio:hover { transform: scale(1.08); box-shadow: 0 10px 30px rgba(124,77,255,0.5); }
+  .btn-audio:active { transform: scale(0.95); }
+  .btn-audio.playing {
+    animation: audio-pulse 0.6s ease-in-out infinite alternate;
+  }
+  @keyframes audio-pulse {
+    from { box-shadow: 0 6px 20px rgba(124,77,255,0.4); }
+    to { box-shadow: 0 6px 40px rgba(124,77,255,0.8), 0 0 20px rgba(200,150,255,0.4); }
+  }
+
+  /* ANSWERS GRID */
+  .answers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px;
+    width: 100%;
+    max-width: 600px;
+  }
+
+  .answer-btn {
+    background: rgba(255,255,255,0.07);
+    border: 2px solid rgba(255,255,255,0.15);
+    color: white;
+    padding: 18px 12px;
+    border-radius: 16px;
+    cursor: pointer;
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.5rem;
+    font-weight: 700;
+    transition: all 0.25s cubic-bezier(0.34,1.56,0.64,1);
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+
+  .answer-btn .ans-emoji { font-size: 1.8rem; }
+  .answer-btn .ans-text { font-size: 1.2rem; }
+
+  .answer-btn:hover:not(:disabled) {
+    transform: translateY(-4px) scale(1.05);
+    border-color: rgba(255,215,0,0.5);
+    background: rgba(255,215,0,0.1);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+  }
+
+  .answer-btn.correct {
+    background: rgba(102,187,106,0.3) !important;
+    border-color: var(--green) !important;
+    animation: correct-bounce 0.5s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .answer-btn.wrong {
+    background: rgba(239,83,80,0.3) !important;
+    border-color: var(--red) !important;
+    animation: shake 0.4s ease;
+  }
+
+  @keyframes correct-bounce {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+  }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
+  }
+
+  /* FEEDBACK */
+  .feedback-box {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    background: var(--card);
+    border-radius: 30px;
+    padding: 40px 60px;
+    text-align: center;
+    z-index: 100;
+    border: 3px solid;
+    box-shadow: 0 20px 80px rgba(0,0,0,0.6);
+    transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .feedback-box.show { transform: translate(-50%, -50%) scale(1); }
+  .feedback-box.success { border-color: var(--green); }
+  .feedback-box.error { border-color: var(--red); }
+  .feedback-box .fb-emoji { font-size: 4rem; margin-bottom: 12px; display: block; }
+  .feedback-box .fb-text {
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.6rem;
+    font-weight: 800;
+  }
+  .feedback-box.success .fb-text { color: var(--green); }
+  .feedback-box.error .fb-text { color: var(--red); }
+  .feedback-box .fb-points { font-size: 1.2rem; color: var(--gold); font-weight: 700; margin-top: 6px; }
+
+  /* OVERLAY */
+  .overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 99;
+    backdrop-filter: blur(4px);
+  }
+  .overlay.show { display: block; }
+
+  /* CONFETTI */
+  .confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 200;
+    animation: confetti-fall var(--dur, 1.5s) ease-in forwards;
+  }
+  @keyframes confetti-fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(calc(100vh + 20px)) rotate(720deg); opacity: 0; }
+  }
+
+  /* NEXT BUTTON */
+  .btn-next {
+    background: linear-gradient(135deg, var(--green), var(--green-dark));
+    border: none;
+    color: white;
+    padding: 16px 40px;
+    border-radius: 50px;
+    cursor: pointer;
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.2rem;
+    font-weight: 700;
+    transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    box-shadow: 0 6px 20px rgba(102,187,106,0.4);
+    margin-top: 10px;
+    display: none;
+  }
+  .btn-next.show { display: inline-flex; align-items: center; gap: 8px; }
+  .btn-next:hover { transform: scale(1.08); }
+
+  /* PROGRESS */
+  .challenge-progress {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+  .progress-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    transition: all 0.3s;
+  }
+  .progress-dot.done { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .progress-dot.current { background: var(--gold); box-shadow: 0 0 8px var(--gold); animation: pulse-dot 1s ease infinite; }
+  @keyframes pulse-dot { 0%,100% { transform: scale(1); } 50% { transform: scale(1.3); } }
+
+  /* ANIMATIONS */
+  @keyframes fadeDown { from { opacity:0; transform: translateY(-20px); } to { opacity:1; transform: translateY(0); } }
+  @keyframes fadeUp { from { opacity:0; transform: translateY(20px); } to { opacity:1; transform: translateY(0); } }
+
+  /* MAP SCREEN */
+  .map-screen { animation: fadeUp 0.5s ease; }
+
+  /* Trophy screen */
+  .trophy-screen {
+    display: none;
+    text-align: center;
+    padding: 40px 20px;
+    animation: fadeUp 0.5s ease;
+  }
+  .trophy-screen.active { display: block; }
+  .trophy-big { font-size: 8rem; animation: float 3s ease-in-out infinite; }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+  .trophy-screen h2 {
+    font-family: 'Baloo 2', cursive;
+    font-size: 2.5rem;
+    background: linear-gradient(135deg, #FFD700, #FF9800);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    margin: 20px 0 10px;
+  }
+
+  .btn-restart {
+    background: linear-gradient(135deg, var(--gold), var(--orange));
+    border: none; color: #000;
+    padding: 16px 40px;
+    border-radius: 50px;
+    cursor: pointer;
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.2rem;
+    font-weight: 800;
+    margin-top: 20px;
+    transition: all 0.3s;
+    box-shadow: 0 6px 20px rgba(255,165,0,0.4);
+  }
+  .btn-restart:hover { transform: scale(1.08); }
+
+  /* STREAK */
+  .streak-badge {
+    position: fixed;
+    top: 20px; right: 20px;
+    background: linear-gradient(135deg, var(--orange), #E65100);
+    border-radius: 50px;
+    padding: 8px 16px;
+    font-weight: 800;
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.1rem;
+    z-index: 50;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    animation: fadeDown 0.3s ease;
+    box-shadow: 0 4px 20px rgba(255,100,0,0.4);
+  }
+  .streak-badge.show { display: flex; }
+
+  /* TOOLTIP */
+  .level-hint {
+    font-size: 0.8rem;
+    color: #64B5F6;
+    margin-bottom: 12px;
+    font-style: italic;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<!-- Stars -->
+<div class="stars" id="stars"></div>
+
+<!-- Streak Badge -->
+<div class="streak-badge" id="streakBadge">🔥 <span id="streakCount">0</span> bonne(s) de suite !</div>
+
+<!-- Overlay + Feedback -->
+<div class="overlay" id="overlay"></div>
+<div class="feedback-box" id="feedbackBox">
+  <span class="fb-emoji" id="fbEmoji">⭐</span>
+  <div class="fb-text" id="fbText">Bravo !</div>
+  <div class="fb-points" id="fbPoints">+10 points</div>
+</div>
+
+<div id="app">
+  <!-- HEADER -->
+  <div class="header">
+    <h1>🏙️ La Cité des Sons</h1>
+    <div class="subtitle">Réveille la ville en lisant les sons ! ✨</div>
+  </div>
+
+  <!-- SCORE BAR -->
+  <div class="score-bar">
+    <div class="score-item"><span class="icon">⭐</span> Score : <span class="val" id="scoreVal">0</span></div>
+    <div class="score-item"><span class="icon">🏆</span> Record : <span class="val" id="bestVal">0</span></div>
+    <div class="score-item"><span class="icon">💡</span> Lumières : <span class="val" id="lightsVal">0</span>/20</div>
+    <div class="score-item"><span class="icon">✅</span> Réussis : <span class="val" id="correctVal">0</span></div>
+  </div>
+
+  <!-- MAP SCREEN -->
+  <div class="map-screen" id="mapScreen">
+    <div class="city-map">
+      <h2>🗺️ Carte de la ville</h2>
+      <div class="quarters-grid" id="quartersGrid"></div>
+    </div>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div class="game-screen" id="gameScreen">
+    <div class="game-header">
+      <button class="btn-back" onclick="goBack()">← Retour</button>
+      <div class="game-title" id="gameTitle">Quartier des Syllabes</div>
+    </div>
+    <div class="level-tabs" id="levelTabs"></div>
+    <div class="level-hint" id="levelHint"></div>
+    <div class="challenge-progress" id="challengeProgress"></div>
+    <div class="challenge-card" id="challengeCard"></div>
+    <div style="text-align:center; margin-top:16px;">
+      <button class="btn-next" id="btnNext" onclick="nextChallenge()">Défi suivant ➜</button>
+    </div>
+  </div>
+
+  <!-- TROPHY SCREEN -->
+  <div class="trophy-screen" id="trophyScreen">
+    <div class="trophy-big">🏆</div>
+    <h2>Mission accomplie !</h2>
+    <p style="color:#90CAF9; font-size:1.2rem; max-width:500px; margin:0 auto;">
+      La Cité des Sons brille de mille feux !<br>Toute la ville est illuminée grâce à toi ! 🌟
+    </p>
+    <div style="font-size:1.5rem; margin:20px 0; color:var(--gold); font-weight:800;">
+      Score final : <span id="finalScore">0</span> pts 🎉
+    </div>
+    <button class="btn-restart" onclick="restartGame()">🔄 Rejouer</button>
+  </div>
+</div>
+
+<script>
+// ===== STARS =====
+const starsContainer = document.getElementById('stars');
+for (let i = 0; i < 80; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${2+Math.random()*4}s;animation-delay:${Math.random()*4}s;opacity:${0.2+Math.random()*0.8};width:${1+Math.random()*3}px;height:${1+Math.random()*3}px`;
+  starsContainer.appendChild(s);
+}
+
+// ===== GAME DATA =====
+const QUARTERS = [
+  {
+    id: 0,
+    name: 'Quartier des Syllabes',
+    emoji: '🅰️',
+    color: '#4FC3F7',
+    desc: 'Syllabes simples : ma, li, fou, bre...',
+    objective: 'Lis et identifie les syllabes !',
+    lights: 0,
+    maxLights: 5,
+    locked: false,
+    challenges: {
+      blue: [
+        { type: 'read', phoneme: 'MA', emoji: '🏠', question: 'Écoute et montre la bonne syllabe !', choices: [
+          {text:'MA',emoji:'✅'},{text:'BA',emoji:'❌'},{text:'LA',emoji:'❌'},{text:'DA',emoji:'❌'}
+        ], correct: 0, sound: 'MA' },
+        { type: 'read', phoneme: 'LI', emoji: '🌸', question: 'Quelle syllabe entends-tu ?', choices: [
+          {text:'BI',emoji:'❌'},{text:'LI',emoji:'✅'},{text:'SI',emoji:'❌'},{text:'MI',emoji:'❌'}
+        ], correct: 1, sound: 'LI' },
+        { type: 'read', phoneme: 'FOU', emoji: '🌀', question: 'Montre la bonne syllabe !', choices: [
+          {text:'BOU',emoji:'❌'},{text:'DOU',emoji:'❌'},{text:'FOU',emoji:'✅'},{text:'LOU',emoji:'❌'}
+        ], correct: 2, sound: 'FOU' },
+      ],
+      green: [
+        { type: 'read', phoneme: 'BRE', emoji: '🌿', question: 'Lis la syllabe et trouve la bonne !', choices: [
+          {text:'BRE',emoji:'✅'},{text:'TRE',emoji:'❌'},{text:'PRE',emoji:'❌'},{text:'GRE',emoji:'❌'}
+        ], correct: 0, sound: 'BRE' },
+        { type: 'read', phoneme: 'CLA', emoji: '🔑', question: 'Quelle syllabe lis-tu ?', choices: [
+          {text:'FLA',emoji:'❌'},{text:'BLA',emoji:'❌'},{text:'CLA',emoji:'✅'},{text:'GLA',emoji:'❌'}
+        ], correct: 2, sound: 'CLA' },
+      ],
+      red: [
+        { type: 'pair', phoneme: 'FLA / VLA', emoji: '⚡', question: 'Différence minimale — montre FLA !', choices: [
+          {text:'VLA',emoji:'❌'},{text:'FLA',emoji:'✅'},{text:'BLA',emoji:'❌'},{text:'PLA',emoji:'❌'}
+        ], correct: 1, sound: 'FLA' },
+        { type: 'pair', phoneme: 'BRI / PRI', emoji: '🎯', question: 'Paire minimale — montre BRI !', choices: [
+          {text:'PRI',emoji:'❌'},{text:'FRI',emoji:'❌'},{text:'BRI',emoji:'✅'},{text:'GRI',emoji:'❌'}
+        ], correct: 2, sound: 'BRI' },
+      ]
+    }
+  },
+  {
+    id: 1,
+    name: 'Quartier des Sons Secrets',
+    emoji: '🔮',
+    color: '#AB47BC',
+    desc: 'Sons absents en darija : /y/ /o/ nasales...',
+    objective: 'Associe le son à sa graphie !',
+    lights: 0,
+    maxLights: 5,
+    locked: true,
+    challenges: {
+      blue: [
+        { type: 'sound', phoneme: 'U', emoji: '🌙', question: 'Le son /u/ comme dans LUNE — montre la bonne image !', choices: [
+          {text:'lune',emoji:'🌙'},{text:'roue',emoji:'🎡'},{text:'lit',emoji:'🛏️'},{text:'balle',emoji:'⚽'}
+        ], correct: 0, sound: 'U' },
+        { type: 'sound', phoneme: 'O', emoji: '🎀', question: 'Le son /o/ comme dans BEAU — trouve-le !', choices: [
+          {text:'bateau',emoji:'⛵'},{text:'main',emoji:'✋'},{text:'nez',emoji:'👃'},{text:'pied',emoji:'🦶'}
+        ], correct: 0, sound: 'O' },
+      ],
+      green: [
+        { type: 'sound', phoneme: 'AN', emoji: '🎪', question: 'Son nasal /AN/ — où l\'entends-tu ?', choices: [
+          {text:'maman',emoji:'👩'},{text:'soleil',emoji:'☀️'},{text:'école',emoji:'🏫'},{text:'rouge',emoji:'🔴'}
+        ], correct: 0, sound: 'AN' },
+        { type: 'sound', phoneme: 'IN', emoji: '🍦', question: 'Son nasal /IN/ comme dans LAPIN !', choices: [
+          {text:'lapin',emoji:'🐰'},{text:'chat',emoji:'🐱'},{text:'chien',emoji:'🐶'},{text:'vache',emoji:'🐄'}
+        ], correct: 0, sound: 'IN' },
+      ],
+      red: [
+        { type: 'pair', phoneme: '/u/ vs /ou/', emoji: '🎭', question: 'Paire minimale — /u/ vs /ou/ — montre LU !', choices: [
+          {text:'LOU',emoji:'❌'},{text:'LU',emoji:'✅'},{text:'LI',emoji:'❌'},{text:'LA',emoji:'❌'}
+        ], correct: 1, sound: 'LU' },
+        { type: 'pair', phoneme: '/in/ vs /an/', emoji: '🧩', question: 'Discrimination — montre VIN !', choices: [
+          {text:'VAN',emoji:'❌'},{text:'BON',emoji:'❌'},{text:'VIN',emoji:'✅'},{text:'VEN',emoji:'❌'}
+        ], correct: 2, sound: 'VIN' },
+      ]
+    }
+  },
+  {
+    id: 2,
+    name: 'Quartier des Mots',
+    emoji: '📝',
+    color: '#66BB6A',
+    desc: 'Fusion syllabique — mots bi et polysyllabiques',
+    objective: 'Assemble les syllabes en mots !',
+    lights: 0,
+    maxLights: 5,
+    locked: true,
+    challenges: {
+      blue: [
+        { type: 'word', phoneme: 'MA + MA', emoji: '👩', question: 'Assemble les syllabes — quel mot formes-tu ?', choices: [
+          {text:'MAMAN',emoji:'👩'},{text:'PAPA',emoji:'👨'},{text:'BÉBÉ',emoji:'👶'},{text:'TATA',emoji:'👧'}
+        ], correct: 0, sound: 'MAMAN' },
+        { type: 'word', phoneme: 'SO + LEIL', emoji: '☀️', question: 'Lis ce mot complet !', choices: [
+          {text:'SOLEIL',emoji:'☀️'},{text:'LUNE',emoji:'🌙'},{text:'NUAGE',emoji:'☁️'},{text:'PLUIE',emoji:'🌧️'}
+        ], correct: 0, sound: 'SOLEIL' },
+      ],
+      green: [
+        { type: 'word', phoneme: 'PA + PI + LLON', emoji: '🦋', question: 'Quel est ce mot de 3 syllabes ?', choices: [
+          {text:'PAPILLON',emoji:'🦋'},{text:'LIBELLULE',emoji:'🪲'},{text:'COCCINELLE',emoji:'🐞'},{text:'ABEILLE',emoji:'🐝'}
+        ], correct: 0, sound: 'PAPILLON' },
+        { type: 'word', phoneme: 'CAR + ABLE', emoji: '📚', question: 'Assemble pour trouver le mot !', choices: [
+          {text:'CARTABLE',emoji:'🎒'},{text:'TABLEAU',emoji:'🖼️'},{text:'CRAYON',emoji:'✏️'},{text:'GOMME',emoji:'🩹'}
+        ], correct: 0, sound: 'CARTABLE' },
+      ],
+      red: [
+        { type: 'word', phoneme: 'Mot caché', emoji: '🔍', question: 'Écoute et retrouve le mot caché !', choices: [
+          {text:'FENÊTRE',emoji:'🪟'},{text:'PORTE',emoji:'🚪'},{text:'MUR',emoji:'🧱'},{text:'TOIT',emoji:'🏠'}
+        ], correct: 0, sound: 'FENETRE' },
+        { type: 'word', phoneme: 'Paires', emoji: '👯', question: 'Discrimination — SABLE ou TABLE ?', choices: [
+          {text:'SABLE',emoji:'🏖️'},{text:'TABLE',emoji:'🪑'},{text:'FABLE',emoji:'📖'},{text:'CABLE',emoji:'🔌'}
+        ], correct: 0, sound: 'SABLE' },
+      ]
+    }
+  },
+  {
+    id: 3,
+    name: 'Quartier des Phrases',
+    emoji: '📖',
+    color: '#FF9800',
+    desc: 'Lecture fluide de phrases courtes',
+    objective: 'Lis la phrase complète avec fluidité !',
+    lights: 0,
+    maxLights: 5,
+    locked: true,
+    challenges: {
+      blue: [
+        { type: 'phrase', phoneme: 'Le chat boit du lait.', emoji: '🐱', question: 'Lis cette phrase et montre l\'image qui correspond !', choices: [
+          {text:'Chat + lait',emoji:'🐱🥛'},{text:'Chien + eau',emoji:'🐶💧'},{text:'Oiseau + graine',emoji:'🐦🌾'},{text:'Lapin + carotte',emoji:'🐰🥕'}
+        ], correct: 0, sound: 'CHAT' },
+        { type: 'phrase', phoneme: 'Ma maman lit un livre.', emoji: '📚', question: 'Qui lit un livre dans cette phrase ?', choices: [
+          {text:'Maman',emoji:'👩📖'},{text:'Papa',emoji:'👨📖'},{text:'Enfant',emoji:'👦📖'},{text:'Maître',emoji:'👩‍🏫📖'}
+        ], correct: 0, sound: 'MAMAN' },
+      ],
+      green: [
+        { type: 'phrase', phoneme: 'Le soleil brille sur la ville.', emoji: '☀️', question: 'Où brille le soleil ?', choices: [
+          {text:'Sur la ville',emoji:'🏙️'},{text:'Dans la mer',emoji:'🌊'},{text:'Sous la pluie',emoji:'🌧️'},{text:'Dans la forêt',emoji:'🌲'}
+        ], correct: 0, sound: 'SOLEIL' },
+        { type: 'phrase', phoneme: 'Les enfants jouent dans la cour.', emoji: '🏃', question: 'Que font les enfants ?', choices: [
+          {text:'Jouent dans la cour',emoji:'🏃‍♂️'},{text:'Mangent à table',emoji:'🍽️'},{text:'Dorment dans le lit',emoji:'😴'},{text:'Lisent un livre',emoji:'📚'}
+        ], correct: 0, sound: 'JOUENT' },
+      ],
+      red: [
+        { type: 'phrase', phoneme: 'Le petit lapin mange une carotte dans le jardin.', emoji: '🐰', question: 'Phrase complète — où mange le lapin ?', choices: [
+          {text:'Dans le jardin',emoji:'🌱'},{text:'Dans la maison',emoji:'🏠'},{text:'Sous l\'arbre',emoji:'🌳'},{text:'Près du lac',emoji:'💧'}
+        ], correct: 0, sound: 'JARDIN' },
+        { type: 'phrase', phoneme: 'Ma ville brille grâce à nos lectures !', emoji: '🌟', question: 'La mission finale — qu\'est-ce qui fait briller la ville ?', choices: [
+          {text:'Nos lectures',emoji:'📚✨'},{text:'Le soleil',emoji:'☀️'},{text:'Les lampes',emoji:'💡'},{text:'La pluie',emoji:'🌧️'}
+        ], correct: 0, sound: 'LECTURES' },
+      ]
+    }
+  }
+];
+
+// ===== GAME STATE =====
+let state = {
+  screen: 'map', // 'map', 'game', 'trophy'
+  score: 0,
+  best: 0,
+  correct: 0,
+  totalLights: 0,
+  streak: 0,
+  currentQuarter: null,
+  currentLevel: 'blue',
+  challengeIndex: 0,
+  challengeAnswered: false,
+  quarters: QUARTERS.map(q => ({...q, lights: 0, locked: q.locked}))
+};
+
+// ===== AUDIO =====
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx;
+
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new AudioCtx();
+  return audioCtx;
+}
+
+function playTone(freq, type, duration, volume = 0.3) {
+  try {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(volume, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + duration);
+  } catch(e) {}
+}
+
+function playSuccess() {
+  [523, 659, 784].forEach((f, i) => setTimeout(() => playTone(f, 'sine', 0.25, 0.3), i * 100));
+}
+
+function playError() {
+  playTone(220, 'sawtooth', 0.3, 0.2);
+}
+
+function playClick() {
+  playTone(800, 'sine', 0.08, 0.15);
+}
+
+function playPhoneme(text) {
+  // Use Web Speech API for pronunciation
+  const btn = document.querySelector('.btn-audio');
+  if (btn) btn.classList.add('playing');
+  
+  if ('speechSynthesis' in window) {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'fr-FR';
+    u.rate = 0.7;
+    u.pitch = 1.2;
+    u.volume = 1;
+    u.onend = () => { if (btn) btn.classList.remove('playing'); };
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  } else {
+    setTimeout(() => { if (btn) btn.classList.remove('playing'); }, 800);
+  }
+}
+
+// ===== CONFETTI =====
+function spawnConfetti(x, y, count = 20) {
+  const colors = ['#FFD700', '#FF6B6B', '#4FC3F7', '#66BB6A', '#AB47BC', '#FF9800'];
+  for (let i = 0; i < count; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti-piece';
+    const angle = Math.random() * 360;
+    const dist = 50 + Math.random() * 200;
+    c.style.cssText = `
+      left: ${x + Math.cos(angle) * dist * 0.3}px;
+      top: ${y || 200}px;
+      background: ${colors[Math.floor(Math.random()*colors.length)]};
+      --dur: ${1+Math.random()*1}s;
+      animation-delay: ${Math.random()*0.3}s;
+      transform: rotate(${Math.random()*360}deg);
+    `;
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 2500);
+  }
+}
+
+// ===== RENDER =====
+function renderMap() {
+  document.getElementById('mapScreen').style.display = 'block';
+  document.getElementById('gameScreen').classList.remove('active');
+  document.getElementById('trophyScreen').classList.remove('active');
+  
+  const grid = document.getElementById('quartersGrid');
+  grid.innerHTML = '';
+  
+  state.quarters.forEach((q, i) => {
+    const card = document.createElement('div');
+    card.className = `quarter-card ${q.locked ? 'locked' : 'unlocked'}`;
+    card.style.borderColor = q.locked ? 'transparent' : q.color + '40';
+    
+    const pct = (q.lights / q.maxLights) * 100;
+    const lights = Array(q.maxLights).fill(0).map((_, li) => 
+      `<div class="light ${li < q.lights ? 'on' : ''}"></div>`
+    ).join('');
+    
+    card.innerHTML = `
+      <span class="q-emoji">${q.emoji}</span>
+      <div class="q-status">${q.locked ? '🔒' : q.lights >= q.maxLights ? '✅' : '🎯'}</div>
+      <div class="q-name" style="color:${q.color}">${q.name}</div>
+      <div class="q-desc">${q.desc}</div>
+      <div class="building-lights">${lights}</div>
+      <div class="q-progress"><div class="q-progress-fill" style="width:${pct}%; background: linear-gradient(90deg, ${q.color}, ${q.color}88)"></div></div>
+    `;
+    
+    if (!q.locked) {
+      card.onclick = () => { playClick(); startQuarter(i); };
+    }
+    grid.appendChild(card);
+  });
+  
+  updateScoreBar();
+}
+
+function updateScoreBar() {
+  document.getElementById('scoreVal').textContent = state.score;
+  document.getElementById('bestVal').textContent = state.best;
+  document.getElementById('correctVal').textContent = state.correct;
+  const totalLights = state.quarters.reduce((s, q) => s + q.lights, 0);
+  document.getElementById('lightsVal').textContent = totalLights;
+}
+
+function startQuarter(idx) {
+  state.currentQuarter = idx;
+  state.currentLevel = 'blue';
+  state.challengeIndex = 0;
+  state.challengeAnswered = false;
+  
+  document.getElementById('mapScreen').style.display = 'none';
+  document.getElementById('gameScreen').classList.add('active');
+  
+  const q = state.quarters[idx];
+  document.getElementById('gameTitle').textContent = q.emoji + ' ' + q.name;
+  
+  renderLevelTabs();
+  renderChallenge();
+}
+
+function renderLevelTabs() {
+  const q = state.quarters[state.currentQuarter];
+  const container = document.getElementById('levelTabs');
+  container.innerHTML = '';
+  
+  const levels = [
+    { id: 'blue', label: '🔵 Débutant', hint: 'Utilise le bouton audio pour t\'aider !' },
+    { id: 'green', label: '🟢 Intermédiaire', hint: 'Tu peux écouter si tu as un doute.' },
+    { id: 'red', label: '🔴 Avancé', hint: 'Relève le défi sans aide sonore !' },
+  ];
+  
+  levels.forEach(l => {
+    const tab = document.createElement('button');
+    tab.className = `level-tab ${l.id} ${state.currentLevel === l.id ? 'active' : ''}`;
+    tab.textContent = l.label;
+    tab.onclick = () => {
+      playClick();
+      state.currentLevel = l.id;
+      state.challengeIndex = 0;
+      state.challengeAnswered = false;
+      renderLevelTabs();
+      renderChallenge();
+    };
+    container.appendChild(tab);
+  });
+  
+  const hintMap = { blue: '🔵 Débutant — utilise le bouton audio pour t\'aider !', green: '🟢 Intermédiaire — écoute si tu as un doute.', red: '🔴 Avancé — relève le défi sans aide sonore !' };
+  document.getElementById('levelHint').textContent = hintMap[state.currentLevel];
+}
+
+function renderChallenge() {
+  const q = state.quarters[state.currentQuarter];
+  const challenges = q.challenges[state.currentLevel];
+  const ci = state.challengeIndex;
+  
+  // Progress dots
+  const prog = document.getElementById('challengeProgress');
+  prog.innerHTML = challenges.map((_, i) => 
+    `<div class="progress-dot ${i < ci ? 'done' : i === ci ? 'current' : ''}"></div>`
+  ).join('');
+  
+  if (ci >= challenges.length) {
+    // Level complete
+    showLevelComplete();
+    return;
+  }
+  
+  const ch = challenges[ci];
+  const card = document.getElementById('challengeCard');
+  
+  const audioVisible = state.currentLevel !== 'red';
+  
+  card.innerHTML = `
+    <div class="challenge-question">${ch.question}</div>
+    <div class="big-phoneme" onclick="playPhoneme('${ch.phoneme}')" title="Cliquer pour écouter">
+      ${ch.phoneme}
+    </div>
+    ${audioVisible ? `<button class="btn-audio" onclick="playPhoneme('${ch.sound}')">🔊 Écouter le son</button>` : ''}
+    <div class="answers-grid">
+      ${ch.choices.map((c, i) => `
+        <button class="answer-btn" id="ans-${i}" onclick="checkAnswer(${i}, ${ch.correct}, '${ch.sound}')">
+          <span class="ans-emoji">${c.emoji}</span>
+          <span class="ans-text">${c.text}</span>
+        </button>
+      `).join('')}
+    </div>
+  `;
+  
+  document.getElementById('btnNext').classList.remove('show');
+  state.challengeAnswered = false;
+}
+
+function checkAnswer(selected, correct, sound) {
+  if (state.challengeAnswered) return;
+  state.challengeAnswered = true;
+  
+  const btns = document.querySelectorAll('.answer-btn');
+  btns.forEach(b => b.disabled = true);
+  
+  const isCorrect = selected === correct;
+  
+  btns[selected].classList.add(isCorrect ? 'correct' : 'wrong');
+  if (!isCorrect) btns[correct].classList.add('correct');
+  
+  if (isCorrect) {
+    state.streak++;
+    state.score += 10 + (state.streak > 2 ? 5 : 0);
+    state.correct++;
+    
+    // Light a building
+    const q = state.quarters[state.currentQuarter];
+    if (q.lights < q.maxLights) {
+      q.lights++;
+    }
+    
+    // Unlock next quarter
+    if (q.lights >= q.maxLights && state.currentQuarter + 1 < state.quarters.length) {
+      state.quarters[state.currentQuarter + 1].locked = false;
+    }
+    
+    if (state.score > state.best) state.best = state.score;
+    updateScoreBar();
+    
+    playSuccess();
+    showFeedback(true, state.streak > 2);
+    spawnConfetti(window.innerWidth/2, 300, isCorrect ? 25 : 10);
+    
+    if (state.streak >= 3) {
+      const sb = document.getElementById('streakBadge');
+      document.getElementById('streakCount').textContent = state.streak;
+      sb.classList.add('show');
+      setTimeout(() => sb.classList.remove('show'), 2500);
+    }
+    
+    playPhoneme(sound);
+    
+  } else {
+    state.streak = 0;
+    playError();
+    showFeedback(false, false);
+  }
+  
+  document.getElementById('btnNext').classList.add('show');
+}
+
+function showFeedback(success, streak) {
+  const box = document.getElementById('feedbackBox');
+  const overlay = document.getElementById('overlay');
+  
+  const successMessages = ['Excellent ! 🌟', 'Bravo ! 👏', 'Super ! ⭐', 'Fantastique ! 🎉', 'Parfait ! 💫'];
+  const errorMessages = ['Essaie encore ! 💪', 'Pas tout à fait... 🤔', 'Continue d\'essayer ! ✨'];
+  
+  document.getElementById('fbEmoji').textContent = success ? (streak ? '🔥' : '⭐') : '💪';
+  document.getElementById('fbText').textContent = success 
+    ? successMessages[Math.floor(Math.random() * successMessages.length)]
+    : errorMessages[Math.floor(Math.random() * errorMessages.length)];
+  document.getElementById('fbPoints').textContent = success 
+    ? `+${streak ? 15 : 10} points ! Total : ${state.score} pts` 
+    : 'La bonne réponse est maintenant affichée';
+  
+  box.className = `feedback-box show ${success ? 'success' : 'error'}`;
+  overlay.classList.add('show');
+  
+  setTimeout(() => {
+    box.classList.remove('show');
+    overlay.classList.remove('show');
+  }, 1800);
+}
+
+function showLevelComplete() {
+  const card = document.getElementById('challengeCard');
+  card.innerHTML = `
+    <div style="text-align:center">
+      <div style="font-size:4rem">🎊</div>
+      <div style="font-family:'Baloo 2',cursive;font-size:1.8rem;font-weight:800;color:var(--gold);margin:12px 0">
+        Niveau terminé !
+      </div>
+      <div style="color:#90CAF9;font-size:1.1rem">Choisis un autre niveau ou retourne à la carte.</div>
+    </div>
+  `;
+  document.getElementById('challengeProgress').innerHTML = '';
+  document.getElementById('btnNext').classList.remove('show');
+  
+  // Check if all quarters done
+  const totalLights = state.quarters.reduce((s, q) => s + q.lights, 0);
+  if (totalLights >= 20) {
+    setTimeout(() => showTrophy(), 1500);
+  }
+}
+
+function nextChallenge() {
+  playClick();
+  state.challengeIndex++;
+  state.challengeAnswered = false;
+  renderChallenge();
+}
+
+function goBack() {
+  playClick();
+  document.getElementById('mapScreen').style.display = 'block';
+  document.getElementById('gameScreen').classList.remove('active');
+  renderMap();
+}
+
+function showTrophy() {
+  document.getElementById('gameScreen').classList.remove('active');
+  document.getElementById('mapScreen').style.display = 'none';
+  document.getElementById('finalScore').textContent = state.score;
+  document.getElementById('trophyScreen').classList.add('active');
+  
+  // Big confetti
+  for (let i = 0; i < 5; i++) {
+    setTimeout(() => spawnConfetti(Math.random() * window.innerWidth, 100, 30), i * 300);
+  }
+  playTone(523, 'sine', 0.3);
+  setTimeout(() => playTone(659, 'sine', 0.3), 150);
+  setTimeout(() => playTone(784, 'sine', 0.3), 300);
+  setTimeout(() => playTone(1047, 'sine', 0.6), 450);
+}
+
+function restartGame() {
+  playClick();
+  state.score = 0;
+  state.correct = 0;
+  state.streak = 0;
+  state.quarters = QUARTERS.map(q => ({...q, lights: 0, locked: q.locked}));
+  document.getElementById('trophyScreen').classList.remove('active');
+  renderMap();
+}
+
+// ===== INIT =====
+renderMap();
+</script>
+</body>
+</html>
